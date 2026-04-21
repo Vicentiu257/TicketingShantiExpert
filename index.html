@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shanti Expert — Sistem de Ticketing IT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f0f4f8;color:#1a2332;min-height:100vh;font-size:14px}
+.hidden{display:none!important}
+button{cursor:pointer;font-family:inherit;font-size:13px}
+input,select,textarea{font-family:inherit;font-size:13px;width:100%;padding:8px 10px;border:1px solid #d0dae8;border-radius:6px;background:#fff;color:#1a2332;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#185FA5;box-shadow:0 0 0 3px rgba(24,95,165,0.12)}
+input:disabled,select:disabled{background:#f5f7fa;color:#8a9bb0;cursor:not-allowed}
+label{font-size:12px;color:#5a6a7e;margin-bottom:4px;display:block;font-weight:500;letter-spacing:.2px}
+.form-group{margin-bottom:14px}
+.btn{padding:8px 16px;border-radius:6px;border:none;font-weight:500;font-size:13px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#185FA5;color:#fff}.btn-primary:hover{background:#0C447C}
+.btn-success{background:#2d7a3a;color:#fff}.btn-success:hover{background:#1e5428}
+.btn-danger{background:#b92c2c;color:#fff}.btn-danger:hover{background:#8a1f1f}
+.btn-secondary{background:#fff;color:#1a2332;border:1px solid #d0dae8}.btn-secondary:hover{background:#f0f4f8}
+.btn-warning{background:#d97706;color:#fff}.btn-warning:hover{background:#b45309}
+.btn-sm{padding:5px 10px;font-size:12px}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;letter-spacing:.2px}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-green{background:#d1fae5;color:#065f46}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-gray{background:#f1f5f9;color:#475569}
+.badge-purple{background:#ede9fe;color:#5b21b6}
+
+/* LAYOUT */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:linear-gradient(135deg,#042C53 0%,#0C447C 100%);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 8px rgba(4,44,83,.3)}
+.topbar-logo{display:flex;align-items:center;gap:12px}
+.topbar-logo-icon{width:36px;height:36px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;letter-spacing:-.5px}
+.topbar-title{font-size:16px;font-weight:600;color:#fff;letter-spacing:-.2px}
+.topbar-subtitle{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar-user{font-size:12px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:6px}
+.topbar-avatar{width:28px;height:28px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+.topbar-logout{padding:6px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:#fff;font-size:12px;cursor:pointer;transition:all .15s}
+.topbar-logout:hover{background:rgba(255,255,255,.2)}
+
+.main-layout{display:flex;flex:1;min-height:0}
+.sidebar{width:230px;background:#042C53;flex-shrink:0;padding:20px 0;overflow-y:auto}
+.sidebar-section{padding:0 14px;margin-bottom:12px}
+.sidebar-section-title{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px;padding:0 10px;margin-bottom:8px;font-weight:600}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13px;transition:all .15s;margin-bottom:3px;font-weight:400}
+.sidebar-item:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.sidebar-item.active{background:#185FA5;color:#fff;font-weight:500;box-shadow:0 2px 8px rgba(24,95,165,.4)}
+.sidebar-icon{width:16px;height:16px;flex-shrink:0}
+
+.content{flex:1;padding:28px;overflow-y:auto}
+.page-header{margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-start}
+.page-header-left .page-title{font-size:20px;font-weight:600;color:#0C447C;letter-spacing:-.3px}
+.page-header-left .page-subtitle{font-size:13px;color:#5a6a7e;margin-top:3px}
+
+.card{background:#fff;border:1px solid #e2eaf3;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-title{font-size:14px;font-weight:600;color:#1a2332}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th{text-align:left;font-size:11px;color:#5a6a7e;padding:10px 14px;border-bottom:1.5px solid #e2eaf3;font-weight:600;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;background:#f8fafc}
+td{padding:11px 14px;border-bottom:1px solid #f0f4f8;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fbff}
+
+/* LOGIN */
+#page-login{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#042C53 0%,#0C447C 60%,#185FA5 100%);position:relative;overflow:hidden}
+#page-login::before{content:'';position:absolute;top:-30%;right:-10%;width:600px;height:600px;background:rgba(255,255,255,.03);border-radius:50%;pointer-events:none}
+.login-box{background:#fff;border-radius:16px;padding:40px 36px;width:400px;box-shadow:0 20px 60px rgba(4,44,83,.3);position:relative}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo-icon{width:60px;height:60px;background:linear-gradient(135deg,#185FA5,#042C53);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;margin-bottom:12px;box-shadow:0 8px 24px rgba(24,95,165,.35);letter-spacing:-.5px}
+.login-logo-title{font-size:20px;font-weight:700;color:#0C447C;letter-spacing:-.4px}
+.login-logo-sub{font-size:12px;color:#8a9bb0;margin-top:3px}
+.login-tabs{display:flex;gap:0;margin-bottom:22px;border:1px solid #e2eaf3;border-radius:8px;overflow:hidden;background:#f8fafc}
+.login-tab{flex:1;padding:9px;text-align:center;font-size:13px;cursor:pointer;background:transparent;color:#5a6a7e;border:none;font-family:inherit;font-weight:500;transition:all .15s}
+.login-tab.active{background:#185FA5;color:#fff;font-weight:600}
+.login-footer-links{display:flex;justify-content:flex-end;margin-top:14px}
+.login-link{font-size:12px;color:#185FA5;cursor:pointer;text-decoration:none;font-weight:500}
+.login-link:hover{text-decoration:underline}
+.error-msg{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:14px}
+.success-msg{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:14px}
+.back-link{font-size:12px;color:#185FA5;cursor:pointer;margin-top:14px;text-align:center;display:block;font-weight:500}
+.back-link:hover{text-decoration:underline}
+
+/* PRIORITY BADGES */
+.priority-low{color:#065f46;background:#d1fae5;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.priority-medium{color:#92400e;background:#fef3c7;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.priority-high{color:#991b1b;background:#fee2e2;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:500}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(4,44,83,.5);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:14px;padding:26px;width:660px;max-width:95vw;max-height:90vh;overflow-y:auto;border:1px solid #e2eaf3;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #f0f4f8}
+.modal-title{font-size:16px;font-weight:600;color:#0C447C}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:#8a9bb0;padding:0 4px;line-height:1;transition:color .15s}
+.modal-close:hover{color:#1a2332}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:18px;border-top:1px solid #f0f4f8}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* TICKET DETAIL */
+.ticket-detail-header{background:linear-gradient(135deg,#dbeafe,#eff6ff);border:1px solid #bfdbfe;border-radius:10px;padding:16px;margin-bottom:18px}
+.ticket-detail-user{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.ticket-detail-field{font-size:12px;color:#1a2332}
+.ticket-detail-field .field-label{color:#5a6a7e;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.3px;display:block;margin-bottom:2px}
+
+/* COMMENTS */
+.comment-box{background:#f8fafc;border:1px solid #e2eaf3;border-radius:8px;padding:12px;margin-bottom:10px}
+.comment-box.comment-admin{background:#eff6ff;border-color:#bfdbfe}
+.comment-author{font-size:12px;font-weight:600;color:#185FA5}
+.comment-date{font-size:11px;color:#8a9bb0;margin-left:8px}
+.comment-admin .comment-author{color:#065f46}
+.comment-text{font-size:13px;margin-top:6px;line-height:1.5;color:#1a2332}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:#fff;border:1px solid #e2eaf3;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.04);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:#185FA5;border-radius:10px 10px 0 0}
+.stat-card.green::before{background:#2d7a3a}
+.stat-card.amber::before{background:#d97706}
+.stat-card.red::before{background:#b92c2c}
+.stat-label{font-size:11px;color:#5a6a7e;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.stat-value{font-size:28px;font-weight:700;margin-top:6px;color:#0C447C}
+.stat-card.green .stat-value{color:#2d7a3a}
+.stat-card.amber .stat-value{color:#d97706}
+.stat-card.red .stat-value{color:#b92c2c}
+
+/* VALIDATION */
+.validate-agree{background:#2d7a3a;color:#fff;padding:10px 24px;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.2px}
+.validate-agree:hover{background:#1e5428;transform:translateY(-1px)}
+.validate-disagree{background:#b92c2c;color:#fff;padding:10px 24px;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.2px}
+.validate-disagree:hover{background:#8a1f1f;transform:translateY(-1px)}
+.validation-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:16px;margin-bottom:18px}
+.validation-box-approved{background:#d1fae5;border:1px solid #6ee7b7;border-radius:10px;padding:16px;margin-bottom:18px}
+.validation-box-rejected{background:#fee2e2;border:1px solid #fca5a5;border-radius:10px;padding:16px;margin-bottom:18px}
+.validation-box-title{font-size:13px;font-weight:600;color:#92400e;margin-bottom:6px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#042C53;color:#fff;padding:13px 20px;border-radius:10px;font-size:13px;z-index:9999;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:slideUp .3s ease;border-left:4px solid #185FA5}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* TICKET ROW */
+.ticket-row{cursor:pointer;transition:background .1s}
+
+/* DIVIDER */
+.section-divider{border:none;border-top:1px solid #e2eaf3;margin:16px 0}
+
+/* FILE INPUT */
+input[type=file]{padding:6px 10px;background:#f8fafc;color:#5a6a7e}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f0f4f8}
+::-webkit-scrollbar-thumb{background:#c0cfe0;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#8a9bb0}
+
+/* PENDING VALIDATION BANNER */
+.pending-banner{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fcd34d;border-radius:10px;padding:16px;margin-bottom:18px}
+.pending-banner-title{font-size:13px;font-weight:600;color:#92400e;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="page-login">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">SE</div>
+      <div class="login-logo-title">Shanti Expert</div>
+      <div class="login-logo-sub">Sistem de Ticketing IT</div>
+    </div>
+    <div id="login-form-area">
+      <div class="login-tabs">
+        <button class="login-tab active" onclick="switchLoginTab('login')">Autentificare</button>
+        <button class="login-tab" onclick="switchLoginTab('register')">Creează cont</button>
+      </div>
+      <div id="login-error" class="error-msg hidden"></div>
+      <div id="login-success" class="success-msg hidden"></div>
+
+      <!-- Login -->
+      <div id="tab-login">
+        <div class="form-group"><label>Adresă email</label><input type="email" id="login-email" placeholder="email@firma.ro" autocomplete="email"></div>
+        <div class="form-group"><label>Parolă</label><input type="password" id="login-pass" placeholder="Parola ta" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px;padding:10px;font-size:14px" onclick="doLogin()">Autentificare</button>
+        <div class="login-footer-links">
+          <a class="login-link" onclick="showForgot()">Am uitat parola</a>
+        </div>
+      </div>
+
+      <!-- Register -->
+      <div id="tab-register" class="hidden">
+        <div class="form-group"><label>Adresă email</label><input type="email" id="reg-email" placeholder="email@firma.ro" autocomplete="email"></div>
+        <div class="form-group"><label>Parolă</label><input type="password" id="reg-pass" placeholder="Minim 6 caractere" autocomplete="new-password"></div>
+        <div class="form-group"><label>Confirmă parola</label><input type="password" id="reg-pass2" placeholder="Repetă parola" autocomplete="new-password"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:4px;padding:10px;font-size:14px" onclick="doRegister()">Creează cont</button>
+        <a class="back-link" onclick="switchLoginTab('login')">← Înapoi la autentificare</a>
+      </div>
+    </div>
+
+    <!-- Forgot Password -->
+    <div id="forgot-area" class="hidden">
+      <div style="text-align:center;margin-bottom:18px">
+        <div style="font-size:16px;font-weight:600;color:#0C447C">Resetare parolă</div>
+        <div style="font-size:12px;color:#5a6a7e;margin-top:4px">Introdu emailul și vei primi un link de resetare.</div>
+      </div>
+      <div class="form-group"><label>Adresă email</label><input type="email" id="forgot-email" placeholder="email@firma.ro"></div>
+      <button class="btn btn-primary" style="width:100%;padding:10px" onclick="doForgot()">Trimite link de resetare</button>
+      <a class="back-link" onclick="hideForgot()">← Înapoi la autentificare</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="page-app" class="hidden" style="display:none;flex-direction:column;min-height:100vh">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon">SE</div>
+      <div>
+        <div class="topbar-title">Shanti Expert</div>
+        <div class="topbar-subtitle" id="topbar-company">Sistem de Ticketing IT</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="topbar-avatar" id="topbar-avatar">?</div>
+        <span id="topbar-user-name"></span>
+      </div>
+      <button class="topbar-logout" onclick="doLogout()">Deconectare</button>
+    </div>
+  </div>
+  <div class="main-layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modal-container"></div>
+
+<script>
+// ============================================================
+// DATA STORE — localStorage
+// ============================================================
+const LS = {
+  load: k => { try { return JSON.parse(localStorage.getItem('se_' + k) || 'null') } catch { return null } },
+  save: (k, v) => localStorage.setItem('se_' + k, JSON.stringify(v))
+};
+
+function initData() {
+  if (!LS.load('initialized')) {
+    LS.save('users', [{
+      id: 'admin1', email: 'admin@shantiexpert.ro', password: 'Admin2024',
+      name: 'Administrator Shanti', role: 'admin', company: 'Shanti Expert',
+      function: 'Administrator', phone: '0763814430', anydesk: '', isManager: false
+    }]);
+    LS.save('companies', []);
+    LS.save('allowed_emails', []);
+    LS.save('tickets', []);
+    LS.save('initialized', true);
+  }
+}
+
+const getUsers = () => LS.load('users') || [];
+const getCompanies = () => LS.load('companies') || [];
+const getAllowedEmails = () => LS.load('allowed_emails') || [];
+const getTickets = () => LS.load('tickets') || [];
+const saveUsers = u => LS.save('users', u);
+const saveCompanies = c => LS.save('companies', c);
+const saveAllowedEmails = e => LS.save('allowed_emails', e);
+const saveTickets = t => LS.save('tickets', t);
+
+let currentUser = null;
+let currentPage = '';
+
+// ============================================================
+// AUTH
+// ============================================================
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) { showLoginError('Completează toate câmpurile.'); return; }
+  const u = getUsers().find(x => x.email.toLowerCase() === email && x.password === pass);
+  if (!u) { showLoginError('Email sau parolă incorectă.'); return; }
+  currentUser = u;
+  launchApp();
+}
+
+function doRegister() {
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  if (!email || !pass) { showLoginError('Completează toate câmpurile.'); return; }
+  if (!email.includes('@')) { showLoginError('Adresă email invalidă.'); return; }
+  if (pass.length < 6) { showLoginError('Parola trebuie să aibă minim 6 caractere.'); return; }
+  if (pass !== pass2) { showLoginError('Parolele nu coincid.'); return; }
+  const entry = getAllowedEmails().find(x => x.email.toLowerCase() === email);
+  if (!entry) { showLoginError('Acest email nu este autorizat. Contactează administratorul Shanti Expert.'); return; }
+  const users = getUsers();
+  if (users.find(x => x.email.toLowerCase() === email)) { showLoginError('Există deja un cont cu acest email.'); return; }
+  const newUser = {
+    id: 'u' + Date.now(), email, password: pass, name: '', role: 'user',
+    company: entry.company, function: '', phone: '', anydesk: '',
+    isManager: entry.isManager || false, needsProfile: true
+  };
+  users.push(newUser);
+  saveUsers(users);
+  showLoginSuccess('Cont creat cu succes! Autentifică-te pentru a-ți completa profilul.');
+  switchLoginTab('login');
+  document.getElementById('login-email').value = email;
+}
+
+function doForgot() {
+  const email = document.getElementById('forgot-email').value.trim();
+  if (!email) { return; }
+  showLoginSuccess('Dacă adresa există în sistem, vei primi un email cu link-ul de resetare. (Demo: funcție simulată)');
+  hideForgot();
+}
+
+function doLogout() {
+  currentUser = null;
+  showLoginPage();
+}
+
+function showLoginPage() {
+  document.getElementById('page-login').style.display = 'flex';
+  document.getElementById('page-app').style.display = 'none';
+  document.getElementById('page-app').classList.add('hidden');
+  clearLoginMessages();
+}
+
+function launchApp() {
+  document.getElementById('page-login').style.display = 'none';
+  const appEl = document.getElementById('page-app');
+  appEl.style.display = 'flex';
+  appEl.classList.remove('hidden');
+  const initials = (currentUser.name || currentUser.email).slice(0, 2).toUpperCase();
+  document.getElementById('topbar-avatar').textContent = initials;
+  document.getElementById('topbar-user-name').textContent = currentUser.name || currentUser.email;
+  document.getElementById('topbar-company').textContent =
+    currentUser.role === 'admin' ? 'Panou Administrare' : currentUser.company;
+  buildSidebar();
+  if (currentUser.needsProfile) {
+    renderProfileComplete();
+  } else if (currentUser.role === 'admin') {
+    renderAdminDashboard();
+  } else {
+    renderUserDashboard();
+  }
+}
+
+function switchLoginTab(tab) {
+  clearLoginMessages();
+  document.querySelectorAll('.login-tab').forEach((t, i) => {
+    t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+  });
+  document.getElementById('tab-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('tab-register').classList.toggle('hidden', tab !== 'register');
+}
+
+function showForgot() {
+  document.getElementById('login-form-area').classList.add('hidden');
+  document.getElementById('forgot-area').classList.remove('hidden');
+}
+function hideForgot() {
+  document.getElementById('login-form-area').classList.remove('hidden');
+  document.getElementById('forgot-area').classList.add('hidden');
+}
+function showLoginError(msg) {
+  clearLoginMessages();
+  const el = document.getElementById('login-error');
+  el.textContent = msg; el.classList.remove('hidden');
+}
+function showLoginSuccess(msg) {
+  clearLoginMessages();
+  const el = document.getElementById('login-success');
+  el.textContent = msg; el.classList.remove('hidden');
+}
+function clearLoginMessages() {
+  document.getElementById('login-error').classList.add('hidden');
+  document.getElementById('login-success').classList.add('hidden');
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function buildSidebar() {
+  const s = document.getElementById('sidebar');
+  const ico = {
+    dashboard: `<svg class="sidebar-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".8"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".8"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".8"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".8"/></svg>`,
+    companies: `<svg class="sidebar-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 5V4a3 3 0 016 0v1" stroke="currentColor" stroke-width="1.3"/><path d="M6 9h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    users: `<svg class="sidebar-icon" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M14 13c0-2-1.3-3.5-3-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    tickets: `<svg class="sidebar-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    suport: `<svg class="sidebar-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M6 6a2 2 0 114 0c0 1.1-.9 1.7-1.7 2.2C8 8.5 8 9 8 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="12" r=".7" fill="currentColor"/></svg>`,
+    achizitii: `<svg class="sidebar-icon" viewBox="0 0 16 16" fill="none"><path d="M2 3h12l-1.5 7H3.5L2 3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="6" cy="13.5" r="1" fill="currentColor"/><circle cx="11" cy="13.5" r="1" fill="currentColor"/><path d="M5 6.5l2 2 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    profile: `<svg class="sidebar-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c0-3.3 2.7-5 6-5s6 1.7 6 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`
+  };
+
+  if (currentUser.role === 'admin') {
+    s.innerHTML = `
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Administrare</div>
+        <div class="sidebar-item active" id="nav-dashboard" onclick="navTo('dashboard')">${ico.dashboard} Dashboard</div>
+        <div class="sidebar-item" id="nav-companies" onclick="navTo('companies')">${ico.companies} Firme</div>
+        <div class="sidebar-item" id="nav-users" onclick="navTo('users')">${ico.users} Utilizatori</div>
+        <div class="sidebar-item" id="nav-tickets" onclick="navTo('tickets')">${ico.tickets} Toate Tichetele</div>
+      </div>`;
+  } else {
+    s.innerHTML = `
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Navigare</div>
+        <div class="sidebar-item active" id="nav-dashboard" onclick="navTo('dashboard')">${ico.dashboard} Dashboard</div>
+        <div class="sidebar-item" id="nav-suport" onclick="navTo('suport')">${ico.suport} Suport IT</div>
+        <div class="sidebar-item" id="nav-achizitii" onclick="navTo('achizitii')">${ico.achizitii} Achiziții IT</div>
+        <div class="sidebar-item" id="nav-profile" onclick="navTo('profile')">${ico.profile} Profilul meu</div>
+      </div>`;
+  }
+}
+
+function navTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.sidebar-item').forEach(x => x.classList.remove('active'));
+  const nav = document.getElementById('nav-' + page);
+  if (nav) nav.classList.add('active');
+  const pages = {
+    dashboard: currentUser.role === 'admin' ? renderAdminDashboard : renderUserDashboard,
+    companies: renderAdminCompanies,
+    users: renderAdminUsers,
+    tickets: renderAdminTickets,
+    suport: renderSupportIT,
+    achizitii: renderAchizitiiIT,
+    profile: renderProfile
+  };
+  if (pages[page]) pages[page]();
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function statusBadge(s) {
+  const map = {
+    'Nou/Deschis': 'badge-blue', 'În lucru': 'badge-amber', 'Rezolvat': 'badge-green',
+    'În așteptare': 'badge-gray', 'Validat': 'badge-green', 'Respins': 'badge-red',
+    'Așteaptă validare': 'badge-purple'
+  };
+  return `<span class="badge ${map[s] || 'badge-gray'}">${s}</span>`;
+}
+
+function priorityBadge(p) {
+  if (p === 'Low') return `<span class="priority-low">Low</span>`;
+  if (p === 'Medium') return `<span class="priority-medium">Medium</span>`;
+  if (p === 'High') return `<span class="priority-high">High</span>`;
+  return p || '—';
+}
+
+function fmtDate(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+    ' ' + d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+}
+
+function genId() {
+  return 'T' + String(Date.now()).slice(-6) + String(Math.floor(Math.random() * 100)).padStart(2, '0');
+}
+
+function showToast(msg, type = 'info') {
+  const colors = { info: '#185FA5', success: '#2d7a3a', error: '#b92c2c', warning: '#d97706' };
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.borderLeftColor = colors[type] || colors.info;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3500);
+}
+
+function showModal(html) { document.getElementById('modal-container').innerHTML = html; }
+function closeModal() { document.getElementById('modal-container').innerHTML = ''; }
+
+function getInitials(name) {
+  if (!name) return '?';
+  const parts = name.split(' ');
+  return parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+}
+
+// ============================================================
+// PROFILE COMPLETE
+// ============================================================
+function renderProfileComplete() {
+  document.getElementById('content').innerHTML = `
+    <div style="max-width:500px;margin:0 auto">
+      <div class="page-header" style="display:block">
+        <div class="page-header-left">
+          <div class="page-title">Completează profilul tău</div>
+          <div class="page-subtitle">Aceste date vor apărea pe tichetele tale și vor fi vizibile tehnicienilor Shanti Expert.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div id="profile-err" class="error-msg hidden"></div>
+        <div class="form-group"><label>Email</label><input value="${currentUser.email}" disabled></div>
+        <div class="form-group"><label>Companie</label><input value="${currentUser.company}" disabled></div>
+        <div class="two-col">
+          <div class="form-group"><label>Prenume *</label><input id="p-fname" placeholder="Ion" autocomplete="given-name"></div>
+          <div class="form-group"><label>Nume *</label><input id="p-lname" placeholder="Popescu" autocomplete="family-name"></div>
+        </div>
+        <div class="two-col">
+          <div class="form-group"><label>Funcție *</label><input id="p-func" placeholder="ex: Contabil Senior"></div>
+          <div class="form-group"><label>Telefon *</label><input id="p-phone" placeholder="+40 7XX XXX XXX" autocomplete="tel"></div>
+        </div>
+        <div class="form-group"><label>Adresă AnyDesk</label><input id="p-anydesk" placeholder="ex: 123 456 789"></div>
+        <button class="btn btn-primary" style="width:100%;padding:10px;font-size:14px;margin-top:4px" onclick="saveProfileComplete()">Salvează și intră în aplicație</button>
+      </div>
+    </div>`;
+}
+
+function saveProfileComplete() {
+  const fname = document.getElementById('p-fname').value.trim();
+  const lname = document.getElementById('p-lname').value.trim();
+  const func = document.getElementById('p-func').value.trim();
+  const phone = document.getElementById('p-phone').value.trim();
+  const anydesk = document.getElementById('p-anydesk').value.trim();
+  if (!fname || !lname || !func || !phone) {
+    document.getElementById('profile-err').textContent = 'Completează câmpurile obligatorii (*).';
+    document.getElementById('profile-err').classList.remove('hidden');
+    return;
+  }
+  const users = getUsers();
+  const idx = users.findIndex(x => x.id === currentUser.id);
+  users[idx].name = fname + ' ' + lname;
+  users[idx].function = func;
+  users[idx].phone = phone;
+  users[idx].anydesk = anydesk;
+  users[idx].needsProfile = false;
+  saveUsers(users);
+  currentUser = users[idx];
+  document.getElementById('topbar-user-name').textContent = currentUser.name;
+  document.getElementById('topbar-avatar').textContent = getInitials(currentUser.name);
+  buildSidebar();
+  renderUserDashboard();
+}
+
+// ============================================================
+// PROFILE PAGE
+// ============================================================
+function renderProfile() {
+  document.getElementById('content').innerHTML = `
+    <div style="max-width:520px;margin:0 auto">
+      <div class="page-header" style="display:block">
+        <div class="page-header-left"><div class="page-title">Profilul meu</div><div class="page-subtitle">Actualizează datele tale de contact.</div></div>
+      </div>
+      <div class="card">
+        <div id="profile-ok" class="success-msg hidden">Profil actualizat cu succes!</div>
+        <div class="form-group"><label>Email</label><input value="${currentUser.email}" disabled></div>
+        <div class="form-group"><label>Companie</label><input value="${currentUser.company}" disabled></div>
+        ${currentUser.isManager ? '<div style="margin-bottom:14px"><span class="badge badge-blue">Manager / Superior validant</span></div>' : ''}
+        <div class="two-col">
+          <div class="form-group"><label>Prenume</label><input id="ep-fname" value="${(currentUser.name || '').split(' ')[0]}" autocomplete="given-name"></div>
+          <div class="form-group"><label>Nume</label><input id="ep-lname" value="${(currentUser.name || '').split(' ').slice(1).join(' ')}" autocomplete="family-name"></div>
+        </div>
+        <div class="two-col">
+          <div class="form-group"><label>Funcție</label><input id="ep-func" value="${currentUser.function || ''}"></div>
+          <div class="form-group"><label>Telefon</label><input id="ep-phone" value="${currentUser.phone || ''}" autocomplete="tel"></div>
+        </div>
+        <div class="form-group"><label>Adresă AnyDesk</label><input id="ep-anydesk" value="${currentUser.anydesk || ''}"></div>
+        <hr class="section-divider">
+        <div class="form-group"><label>Parolă nouă (lasă gol pentru a păstra parola actuală)</label><input type="password" id="ep-pass" placeholder="Parolă nouă (minim 6 caractere)"></div>
+        <button class="btn btn-primary" onclick="saveProfile()">Salvează modificările</button>
+      </div>
+    </div>`;
+}
+
+function saveProfile() {
+  const fname = document.getElementById('ep-fname').value.trim();
+  const lname = document.getElementById('ep-lname').value.trim();
+  const pass = document.getElementById('ep-pass').value;
+  const users = getUsers();
+  const idx = users.findIndex(x => x.id === currentUser.id);
+  if (fname || lname) users[idx].name = (fname + ' ' + lname).trim();
+  users[idx].function = document.getElementById('ep-func').value.trim();
+  users[idx].phone = document.getElementById('ep-phone').value.trim();
+  users[idx].anydesk = document.getElementById('ep-anydesk').value.trim();
+  if (pass && pass.length >= 6) users[idx].password = pass;
+  saveUsers(users);
+  currentUser = users[idx];
+  document.getElementById('topbar-user-name').textContent = currentUser.name || currentUser.email;
+  document.getElementById('topbar-avatar').textContent = getInitials(currentUser.name || currentUser.email);
+  document.getElementById('profile-ok').classList.remove('hidden');
+  setTimeout(() => document.getElementById('profile-ok').classList.add('hidden'), 2500);
+}
+
+// ============================================================
+// USER DASHBOARD
+// ============================================================
+function renderUserDashboard() {
+  const myTickets = getTickets().filter(t => t.userId === currentUser.id);
+  const pendingValidation = getTickets().filter(t => t.module === 'achizitii' && t.managerId === currentUser.id && t.validationStatus === 'pending');
+  const s = {
+    total: myTickets.length,
+    open: myTickets.filter(t => t.status === 'Nou/Deschis').length,
+    inlucru: myTickets.filter(t => t.status === 'În lucru').length,
+    rezolvat: myTickets.filter(t => t.status === 'Rezolvat').length
+  };
+  document.getElementById('content').innerHTML = `
+    <div class="page-header" style="display:block">
+      <div class="page-header-left">
+        <div class="page-title">Bun venit, ${currentUser.name || currentUser.email}!</div>
+        <div class="page-subtitle">${currentUser.company}${currentUser.function ? ' · ' + currentUser.function : ''}</div>
+      </div>
+    </div>
+    ${pendingValidation.length > 0 ? `
+    <div class="pending-banner">
+      <div class="pending-banner-title">⚠ Ai ${pendingValidation.length} cerere${pendingValidation.length > 1 ? 'ri' : ''} de achiziție care necesită aprobarea ta</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${pendingValidation.map(t => `<button class="btn btn-warning btn-sm" onclick="navTo('achizitii')">Cerere: ${t.title.slice(0, 30)}${t.title.length > 30 ? '…' : ''} → Aprobă</button>`).join('')}
+      </div>
+    </div>` : ''}
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total tichete</div><div class="stat-value">${s.total}</div></div>
+      <div class="stat-card"><div class="stat-label">Deschise</div><div class="stat-value">${s.open}</div></div>
+      <div class="stat-card amber"><div class="stat-label">În lucru</div><div class="stat-value">${s.inlucru}</div></div>
+      <div class="stat-card green"><div class="stat-label">Rezolvate</div><div class="stat-value">${s.rezolvat}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Tichetele mele recente</div>
+        <button class="btn btn-sm btn-secondary" onclick="navTo('suport')">Suport IT</button>
+      </div>
+      ${myTickets.length === 0 ? '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:32px 0">Nu ai tichete încă.<br>Folosește modulele din meniu pentru a posta primul tichet.</p>' :
+    `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Titlu</th><th>Modul</th><th>Prioritate</th><th>Status</th><th>Data</th></tr></thead><tbody>
+      ${myTickets.slice(-10).reverse().map(t => `<tr class="ticket-row" onclick="openTicketDetail('${t.id}')">
+        <td><span style="font-family:monospace;color:#185FA5;font-weight:600">${t.id}</span></td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</td>
+        <td>${t.module === 'suport' ? '<span class="badge badge-blue">Suport IT</span>' : '<span class="badge badge-purple">Achiziții IT</span>'}</td>
+        <td>${priorityBadge(t.priority)}</td><td>${statusBadge(t.status)}</td>
+        <td style="white-space:nowrap;color:#5a6a7e">${fmtDate(t.createdAt)}</td>
+      </tr>`).join('')}
+      </tbody></table></div>`}
+    </div>`;
+}
+
+// ============================================================
+// SUPORT IT
+// ============================================================
+function renderSupportIT() {
+  const tickets = getTickets().filter(t => t.userId === currentUser.id && t.module === 'suport');
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Suport IT</div>
+        <div class="page-subtitle">Postează și urmărește solicitările de suport tehnic.</div>
+      </div>
+      <button class="btn btn-primary" onclick="openNewTicket('suport')">+ Tichet nou</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Tichetele mele — Suport IT (${tickets.length})</div></div>
+      ${tickets.length === 0 ? '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:32px 0">Nu ai tichete de suport IT.<br>Apasă „+ Tichet nou" pentru a posta primul.</p>' :
+    `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Titlu</th><th>Categorie</th><th>Prioritate</th><th>Status</th><th>Data</th><th></th></tr></thead><tbody>
+      ${tickets.slice().reverse().map(t => `<tr class="ticket-row" onclick="openTicketDetail('${t.id}')">
+        <td><span style="font-family:monospace;color:#185FA5;font-weight:600">${t.id}</span></td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</td>
+        <td><span class="badge badge-gray">${t.category}</span></td>
+        <td>${priorityBadge(t.priority)}</td><td>${statusBadge(t.status)}</td>
+        <td style="white-space:nowrap;color:#5a6a7e">${fmtDate(t.createdAt)}</td>
+        <td><button class="btn btn-sm btn-secondary" onclick="event.stopPropagation();openTicketDetail('${t.id}')">Detalii</button></td>
+      </tr>`).join('')}
+      </tbody></table></div>`}
+    </div>`;
+}
+
+// ============================================================
+// ACHIZITII IT
+// ============================================================
+function renderAchizitiiIT() {
+  const tickets = getTickets().filter(t => t.userId === currentUser.id && t.module === 'achizitii');
+  const pendingValidation = getTickets().filter(t => t.module === 'achizitii' && t.managerId === currentUser.id && t.validationStatus === 'pending');
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Achiziții IT</div>
+        <div class="page-subtitle">Postează cereri de achiziție cu aprobare din partea superiorului.</div>
+      </div>
+      <button class="btn btn-primary" onclick="openNewTicket('achizitii')">+ Cerere nouă</button>
+    </div>
+    ${pendingValidation.length > 0 ? `
+    <div class="pending-banner">
+      <div class="pending-banner-title">⚠ Cereri care necesită aprobarea ta (${pendingValidation.length})</div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Solicitant</th><th>Titlu</th><th>Prioritate</th><th>Data</th><th></th></tr></thead><tbody>
+      ${pendingValidation.map(t => `<tr>
+        <td><span style="font-family:monospace;color:#185FA5;font-weight:600">${t.id}</span></td>
+        <td>${t.userName}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</td>
+        <td>${priorityBadge(t.priority)}</td>
+        <td style="white-space:nowrap;color:#5a6a7e">${fmtDate(t.createdAt)}</td>
+        <td>
+          <button class="validate-agree" style="padding:6px 14px;font-size:12px" onclick="openValidationModal('${t.id}')">Validează</button>
+        </td>
+      </tr>`).join('')}
+      </tbody></table></div>
+    </div>` : ''}
+    <div class="card">
+      <div class="card-header"><div class="card-title">Cererile mele — Achiziții IT (${tickets.length})</div></div>
+      ${tickets.length === 0 ? '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:32px 0">Nu ai cereri de achiziție IT.<br>Apasă „+ Cerere nouă" pentru a posta prima cerere.</p>' :
+    `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Titlu</th><th>Prioritate</th><th>Validare superior</th><th>Status</th><th>Data</th><th></th></tr></thead><tbody>
+      ${tickets.slice().reverse().map(t => {
+      const vs = t.validationStatus === 'approved' ? 'Validat' : t.validationStatus === 'rejected' ? 'Respins' : 'Așteaptă validare';
+      return `<tr class="ticket-row" onclick="openTicketDetail('${t.id}')">
+          <td><span style="font-family:monospace;color:#185FA5;font-weight:600">${t.id}</span></td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</td>
+          <td>${priorityBadge(t.priority)}</td>
+          <td>${statusBadge(vs)}</td>
+          <td>${statusBadge(t.status)}</td>
+          <td style="white-space:nowrap;color:#5a6a7e">${fmtDate(t.createdAt)}</td>
+          <td><button class="btn btn-sm btn-secondary" onclick="event.stopPropagation();openTicketDetail('${t.id}')">Detalii</button></td>
+        </tr>`;
+    }).join('')}
+      </tbody></table></div>`}
+    </div>`;
+}
+
+// ============================================================
+// NEW TICKET MODAL
+// ============================================================
+function openNewTicket(module) {
+  const managers = getUsers().filter(u => u.company === currentUser.company && u.isManager && u.id !== currentUser.id);
+  const supportCats = ['Hardware', 'Software', 'Rețea / Internet', 'Email', 'Imprimantă / Periferice', 'Server / Infrastructură', 'Alt subiect'];
+  const achizCats = ['Echipament IT (laptop, PC)', 'Monitor / Periferice', 'Licențe software', 'Server / NAS', 'Rețea / Switch / Router', 'UPS / Alimentare', 'Alt subiect'];
+  const cats = module === 'suport' ? supportCats : achizCats;
+
+  const managerSection = module === 'achizitii' ? `
+    <div class="form-group">
+      <label>Superior validant * <span style="font-weight:400;color:#8a9bb0">(trebuie să aprobe cererea)</span></label>
+      <select id="nt-manager">
+        <option value="">— Selectează superiorul —</option>
+        ${managers.length === 0 ? '<option disabled>Niciun manager disponibil în firmă</option>' : managers.map(m => `<option value="${m.id}">${m.name || m.email}${m.function ? ' · ' + m.function : ''}</option>`).join('')}
+      </select>
+    </div>` : '';
+
+  showModal(`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">${module === 'suport' ? '🔧 Tichet nou — Suport IT' : '🛒 Cerere nouă — Achiziții IT'}</div>
+            <div style="font-size:11px;color:#5a6a7e;margin-top:3px">Firma: ${currentUser.company}</div>
+          </div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:18px">
+          <div style="font-size:11px;color:#5a6a7e;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px">Date utilizator</div>
+          <div style="font-size:13px;font-weight:500;color:#1e40af">${currentUser.name || currentUser.email}</div>
+          <div style="font-size:12px;color:#5a6a7e;margin-top:2px">${currentUser.company} · ${currentUser.function || '—'} · ${currentUser.phone || '—'} · AnyDesk: ${currentUser.anydesk || '—'}</div>
+        </div>
+        <div id="nt-err" class="error-msg hidden"></div>
+        <div class="form-group"><label>Titlu / Subiect *</label><input id="nt-title" placeholder="${module === 'suport' ? 'ex: Nu se poate conecta la imprimantă' : 'ex: Achiziție laptop Dell pentru departament'}"></div>
+        <div class="form-group"><label>Descriere detaliată *</label><textarea id="nt-desc" rows="4" placeholder="${module === 'suport' ? 'Descrie problema în detaliu: când a apărut, ce mesaje de eroare ai, ce ai încercat...' : 'Descrie echipamentul/serviciul dorit: specificații, cantitate, justificare...'}"></textarea></div>
+        <div class="two-col">
+          <div class="form-group">
+            <label>Prioritate</label>
+            <select id="nt-priority"><option value="Low">Low — Fără urgență</option><option value="Medium" selected>Medium — Normal</option><option value="High">High — Urgent</option></select>
+          </div>
+          <div class="form-group">
+            <label>Categorie</label>
+            <select id="nt-category">${cats.map(c => `<option>${c}</option>`).join('')}</select>
+          </div>
+        </div>
+        ${managerSection}
+        <div class="form-group"><label>Atașament (opțional) — screenshot, document, specificație</label><input type="file" id="nt-file" accept="image/*,.pdf,.doc,.docx,.xlsx,.txt"></div>
+        <div class="form-group"><label>Note / informații suplimentare</label><textarea id="nt-notes" rows="2" placeholder="Orice altceva relevant pentru tehnicieni..."></textarea></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Anulează</button>
+          <button class="btn btn-primary" onclick="submitTicket('${module}')">Postează ${module === 'suport' ? 'tichet' : 'cererea'}</button>
+        </div>
+      </div>
+    </div>`);
+}
+
+function submitTicket(module) {
+  const title = document.getElementById('nt-title').value.trim();
+  const desc = document.getElementById('nt-desc').value.trim();
+  const priority = document.getElementById('nt-priority').value;
+  const category = document.getElementById('nt-category').value;
+  const notes = document.getElementById('nt-notes').value.trim();
+  const fileInput = document.getElementById('nt-file');
+  const errEl = document.getElementById('nt-err');
+  if (!title || !desc) {
+    errEl.textContent = 'Completează titlul și descrierea.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  let managerId = '', managerEmail = '', managerName = '';
+  if (module === 'achizitii') {
+    managerId = document.getElementById('nt-manager').value;
+    if (!managerId) {
+      errEl.textContent = 'Selectează un superior validant.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    const mgr = getUsers().find(u => u.id === managerId);
+    if (mgr) { managerEmail = mgr.email; managerName = mgr.name || mgr.email; }
+  }
+  const ticket = {
+    id: genId(), module, title, desc, priority, category, notes,
+    status: 'Nou/Deschis',
+    userId: currentUser.id, userName: currentUser.name || currentUser.email,
+    userEmail: currentUser.email, userCompany: currentUser.company,
+    userFunction: currentUser.function || '', userPhone: currentUser.phone || '',
+    userAnydesk: currentUser.anydesk || '',
+    managerId, managerEmail, managerName,
+    validationStatus: module === 'achizitii' ? 'pending' : null,
+    comments: [], createdAt: Date.now(), updatedAt: Date.now(),
+    fileName: fileInput.files[0] ? fileInput.files[0].name : null
+  };
+  const tickets = getTickets();
+  tickets.push(ticket);
+  saveTickets(tickets);
+  closeModal();
+  showToast('Tichet creat cu succes! ID: ' + ticket.id, 'success');
+  if (module === 'achizitii') {
+    showToast('Email trimis managerului ' + managerName + ' pentru validare. (simulat)', 'info');
+  }
+  if (module === 'suport') renderSupportIT(); else renderAchizitiiIT();
+}
+
+// ============================================================
+// TICKET DETAIL MODAL
+// ============================================================
+function openTicketDetail(id) {
+  const tickets = getTickets();
+  const t = tickets.find(x => x.id === id);
+  if (!t) return;
+  const isAdmin = currentUser.role === 'admin';
+  const canComment = isAdmin || currentUser.id === t.userId;
+
+  let valBox = '';
+  if (t.module === 'achizitii') {
+    if (t.validationStatus === 'approved') {
+      valBox = `<div class="validation-box-approved"><div style="font-weight:600;color:#065f46;margin-bottom:4px">✓ Cerere aprobată de ${t.managerName || 'superior'}</div>${t.validationNote ? `<div style="font-size:12px;color:#065f46">Notă: ${t.validationNote}</div>` : ''}</div>`;
+    } else if (t.validationStatus === 'rejected') {
+      valBox = `<div class="validation-box-rejected"><div style="font-weight:600;color:#991b1b;margin-bottom:4px">✗ Cerere respinsă de ${t.managerName || 'superior'}</div>${t.validationNote ? `<div style="font-size:12px;color:#991b1b">Motiv: ${t.validationNote}</div>` : ''}</div>`;
+    } else {
+      valBox = `<div class="validation-box"><div style="font-weight:600;color:#92400e;margin-bottom:4px">⏳ Așteaptă validarea superiorului</div><div style="font-size:12px;color:#92400e">Trimis către: ${t.managerName || t.managerEmail}</div></div>`;
+    }
+  }
+
+  const statusOptions = ['Nou/Deschis', 'În lucru', 'Rezolvat', 'În așteptare'].map(s => `<option ${t.status === s ? 'selected' : ''}>${s}</option>`).join('');
+
+  showModal(`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal" style="width:720px">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">${t.title}</div>
+            <div style="margin-top:4px;display:flex;align-items:center;gap:8px">
+              <span style="font-family:monospace;font-size:12px;color:#185FA5;font-weight:600">${t.id}</span>
+              <span style="color:#d0dae8">·</span>
+              ${t.module === 'suport' ? '<span class="badge badge-blue">Suport IT</span>' : '<span class="badge badge-purple">Achiziții IT</span>'}
+              <span style="color:#d0dae8">·</span>
+              <span style="font-size:12px;color:#5a6a7e">${fmtDate(t.createdAt)}</span>
+            </div>
+          </div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        
+        <div class="ticket-detail-header">
+          <div style="font-size:11px;font-weight:600;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Date utilizator</div>
+          <div class="ticket-detail-user">
+            <div class="ticket-detail-field"><span class="field-label">Nume</span>${t.userName}</div>
+            <div class="ticket-detail-field"><span class="field-label">Email</span>${t.userEmail || '—'}</div>
+            <div class="ticket-detail-field"><span class="field-label">Companie</span>${t.userCompany}</div>
+            <div class="ticket-detail-field"><span class="field-label">Funcție</span>${t.userFunction || '—'}</div>
+            <div class="ticket-detail-field"><span class="field-label">Telefon</span>${t.userPhone || '—'}</div>
+            <div class="ticket-detail-field"><span class="field-label">AnyDesk</span>${t.userAnydesk || '—'}</div>
+          </div>
+        </div>
+
+        ${valBox}
+
+        <div class="three-col" style="margin-bottom:16px">
+          <div>
+            <label>Status${isAdmin ? ' (editabil)' : ''}</label>
+            ${isAdmin ? `<select id="td-status" onchange="updateTicketStatus('${id}',this.value)">${statusOptions}</select>` : statusBadge(t.status)}
+          </div>
+          <div><label>Prioritate</label><div style="margin-top:2px">${priorityBadge(t.priority)}</div></div>
+          <div><label>Categorie</label><div style="font-size:13px;margin-top:2px">${t.category || '—'}</div></div>
+        </div>
+
+        <div class="form-group">
+          <label>Descriere</label>
+          <div style="font-size:13px;background:#f8fafc;border:1px solid #e2eaf3;border-radius:8px;padding:12px;line-height:1.6;white-space:pre-wrap">${t.desc}</div>
+        </div>
+        ${t.notes ? `<div class="form-group"><label>Note suplimentare</label><div style="font-size:13px;background:#f8fafc;border:1px solid #e2eaf3;border-radius:8px;padding:12px;line-height:1.6">${t.notes}</div></div>` : ''}
+        ${t.fileName ? `<div class="form-group"><label>Atașament</label><div style="font-size:13px;color:#185FA5;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:8px 12px;display:inline-block">📎 ${t.fileName}</div></div>` : ''}
+
+        <hr class="section-divider">
+        <div style="font-size:14px;font-weight:600;color:#1a2332;margin-bottom:12px">Comentarii și notițe (${t.comments.length})</div>
+        <div id="comments-list">
+          ${t.comments.length === 0 ? '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:16px 0">Niciun comentariu încă.</p>' :
+      t.comments.map(c => `
+            <div class="comment-box ${c.isAdmin ? 'comment-admin' : ''}">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span class="comment-author">${c.isAdmin ? '🔧 ' : ''}${c.author}</span>
+                <span class="comment-date">${fmtDate(c.date)}</span>
+              </div>
+              <div class="comment-text">${c.text}</div>
+            </div>`).join('')}
+        </div>
+        ${canComment ? `
+        <div style="display:flex;gap:10px;margin-top:12px;align-items:flex-end">
+          <textarea id="new-comment" rows="2" placeholder="${isAdmin ? 'Adaugă o notă tehnică sau răspunde utilizatorului...' : 'Adaugă informații suplimentare sau întreabă tehnicianul...'}" style="flex:1"></textarea>
+          <button class="btn btn-primary btn-sm" style="padding:8px 16px;white-space:nowrap" onclick="addComment('${id}')">Trimite</button>
+        </div>` : ''}
+      </div>
+    </div>`);
+}
+
+function updateTicketStatus(id, newStatus) {
+  const tickets = getTickets();
+  const idx = tickets.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  tickets[idx].status = newStatus;
+  tickets[idx].updatedAt = Date.now();
+  saveTickets(tickets);
+  showToast('Status actualizat: ' + newStatus + ' — Email trimis utilizatorului (simulat)', 'success');
+}
+
+function addComment(id) {
+  const text = document.getElementById('new-comment').value.trim();
+  if (!text) return;
+  const tickets = getTickets();
+  const idx = tickets.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  tickets[idx].comments.push({
+    text, author: currentUser.name || currentUser.email,
+    isAdmin: currentUser.role === 'admin', date: Date.now()
+  });
+  tickets[idx].updatedAt = Date.now();
+  saveTickets(tickets);
+  closeModal();
+  openTicketDetail(id);
+}
+
+// ============================================================
+// VALIDATION MODAL
+// ============================================================
+function openValidationModal(id) {
+  const t = getTickets().find(x => x.id === id);
+  if (!t) return;
+  showModal(`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal" style="width:580px">
+        <div class="modal-header">
+          <div class="modal-title">Validare cerere de achiziție</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:16px;margin-bottom:18px">
+          <div style="font-weight:600;font-size:14px;color:#1e40af;margin-bottom:6px">${t.title}</div>
+          <div style="font-size:12px;color:#185FA5;margin-bottom:8px">Solicitant: ${t.userName} · ${t.userCompany} · ${t.userFunction || ''}</div>
+          <div style="font-size:13px;color:#1a2332;line-height:1.5;background:#fff;border-radius:6px;padding:10px;border:1px solid #bfdbfe">${t.desc}</div>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <span>Prioritate: ${priorityBadge(t.priority)}</span>
+            <span style="color:#d0dae8">·</span>
+            <span style="font-size:12px;color:#5a6a7e">Categorie: ${t.category}</span>
+          </div>
+        </div>
+        <div class="form-group"><label>Notă pentru solicitant (opțional)</label><textarea id="v-note" rows="3" placeholder="Explică decizia ta, sugerează alternative sau adaugă condiții..."></textarea></div>
+        <div style="background:#f8fafc;border-radius:8px;padding:14px;text-align:center;border:1px solid #e2eaf3">
+          <div style="font-size:12px;color:#5a6a7e;margin-bottom:14px">Alege decizia ta pentru această cerere:</div>
+          <div style="display:flex;gap:12px;justify-content:center">
+            <button class="validate-disagree" onclick="validateTicket('${id}','rejected')">✗ NU SUNT DE ACORD</button>
+            <button class="validate-agree" onclick="validateTicket('${id}','approved')">✓ SUNT DE ACORD</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Anulează</button>
+        </div>
+      </div>
+    </div>`);
+}
+
+function validateTicket(id, decision) {
+  const note = document.getElementById('v-note').value.trim();
+  const tickets = getTickets();
+  const idx = tickets.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  tickets[idx].validationStatus = decision;
+  tickets[idx].validationNote = note;
+  tickets[idx].status = decision === 'approved' ? 'Nou/Deschis' : 'În așteptare';
+  tickets[idx].updatedAt = Date.now();
+  saveTickets(tickets);
+  closeModal();
+  if (decision === 'approved') {
+    showToast('Cerere aprobată! Solicitantul și echipa Shanti au fost notificați. (simulat)', 'success');
+  } else {
+    showToast('Cerere respinsă. Solicitantul a fost notificat. (simulat)', 'warning');
+  }
+  renderAchizitiiIT();
+}
+
+// ============================================================
+// ADMIN — DASHBOARD
+// ============================================================
+function renderAdminDashboard() {
+  const tickets = getTickets();
+  const users = getUsers().filter(u => u.role !== 'admin');
+  const companies = getCompanies();
+  const s = {
+    total: tickets.length,
+    open: tickets.filter(t => t.status === 'Nou/Deschis').length,
+    inlucru: tickets.filter(t => t.status === 'În lucru').length,
+    highPrio: tickets.filter(t => t.priority === 'High' && t.status !== 'Rezolvat').length
+  };
+  document.getElementById('content').innerHTML = `
+    <div class="page-header" style="display:block">
+      <div class="page-header-left">
+        <div class="page-title">Dashboard Administrare</div>
+        <div class="page-subtitle">Vedere de ansamblu — Shanti Expert Ticketing System</div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total tichete</div><div class="stat-value">${s.total}</div></div>
+      <div class="stat-card"><div class="stat-label">Deschise</div><div class="stat-value">${s.open}</div></div>
+      <div class="stat-card amber"><div class="stat-label">În lucru</div><div class="stat-value">${s.inlucru}</div></div>
+      <div class="stat-card red"><div class="stat-label">Prioritate High</div><div class="stat-value">${s.highPrio}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Statistici generale</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="color:#5a6a7e">Firme înregistrate</span><span class="badge badge-blue">${companies.length}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="color:#5a6a7e">Utilizatori activi</span><span class="badge badge-blue">${users.length}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="color:#5a6a7e">Tichete Suport IT</span><span class="badge badge-gray">${tickets.filter(t => t.module === 'suport').length}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="color:#5a6a7e">Cereri Achiziții IT</span><span class="badge badge-purple">${tickets.filter(t => t.module === 'achizitii').length}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="color:#5a6a7e">Tichete rezolvate</span><span class="badge badge-green">${tickets.filter(t => t.status === 'Rezolvat').length}</span></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Acțiuni rapide</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-secondary" style="justify-content:flex-start" onclick="navTo('companies')">+ Adaugă firmă nouă</button>
+          <button class="btn btn-secondary" style="justify-content:flex-start" onclick="navTo('users')">Gestionează utilizatori</button>
+          <button class="btn btn-secondary" style="justify-content:flex-start" onclick="navTo('tickets')">Vezi toate tichetele</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Tichete recente (toate firmele)</div>
+        <button class="btn btn-sm btn-secondary" onclick="navTo('tickets')">Vezi toate →</button>
+      </div>
+      ${tickets.length === 0 ? '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:32px 0">Niciun tichet postat încă.</p>' :
+    `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Titlu</th><th>Utilizator</th><th>Firmă</th><th>Modul</th><th>Prioritate</th><th>Status</th></tr></thead><tbody>
+      ${tickets.slice(-8).reverse().map(t => `<tr class="ticket-row" onclick="openTicketDetail('${t.id}')">
+        <td><span style="font-family:monospace;color:#185FA5;font-weight:600">${t.id}</span></td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</td>
+        <td>${t.userName}</td><td>${t.userCompany}</td>
+        <td>${t.module === 'suport' ? '<span class="badge badge-blue">Suport IT</span>' : '<span class="badge badge-purple">Achiziții IT</span>'}</td>
+        <td>${priorityBadge(t.priority)}</td><td>${statusBadge(t.status)}</td>
+      </tr>`).join('')}
+      </tbody></table></div>`}
+    </div>`;
+}
+
+// ============================================================
+// ADMIN — COMPANIES
+// ============================================================
+function renderAdminCompanies() {
+  const companies = getCompanies();
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Firme</div>
+        <div class="page-subtitle">Gestionează firmele client și emailurile autorizate pentru înregistrare.</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddCompany()">+ Adaugă firmă</button>
+    </div>
+    <div class="card">
+      ${companies.length === 0 ? `
+        <div style="text-align:center;padding:40px 0">
+          <div style="font-size:32px;margin-bottom:12px">🏢</div>
+          <div style="font-weight:600;color:#1a2332;margin-bottom:6px">Nicio firmă adăugată</div>
+          <div style="font-size:13px;color:#5a6a7e;margin-bottom:18px">Adaugă prima firmă client pentru a putea autoriza utilizatori.</div>
+          <button class="btn btn-primary" onclick="openAddCompany()">+ Adaugă prima firmă</button>
+        </div>` :
+    `<div class="table-wrap"><table><thead><tr><th>Firmă</th><th>Email-uri autorizate</th><th>Utilizatori înregistrați</th><th>Tichete</th><th>Acțiuni</th></tr></thead><tbody>
+      ${companies.map(c => {
+      const emails = getAllowedEmails().filter(e => e.company === c.name);
+      const users = getUsers().filter(u => u.company === c.name && u.role !== 'admin');
+      const tickets = getTickets().filter(t => t.userCompany === c.name);
+      return `<tr>
+            <td style="font-weight:600">${c.name}</td>
+            <td><span class="badge badge-blue">${emails.length} email${emails.length !== 1 ? '-uri' : ''}</span></td>
+            <td>${users.length}</td>
+            <td><span class="badge badge-gray">${tickets.length}</span></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm btn-secondary" onclick="openCompanyEmails('${c.name}')">Email-uri</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteCompany('${c.name}')">Șterge</button>
+            </td>
+          </tr>`;
+    }).join('')}
+      </tbody></table></div>`}
+    </div>`;
+}
+
+function openAddCompany() {
+  showModal(`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal" style="width:440px">
+        <div class="modal-header"><div class="modal-title">Adaugă firmă nouă</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div id="ac-err" class="error-msg hidden"></div>
+        <div class="form-group"><label>Denumire firmă *</label><input id="ac-name" placeholder="ex: Acme SRL" autofocus></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">Anulează</button>
+          <button class="btn btn-primary" onclick="addCompany()">Adaugă firma</button>
+        </div>
+      </div>
+    </div>`);
+  setTimeout(() => document.getElementById('ac-name') && document.getElementById('ac-name').focus(), 100);
+}
+
+function addCompany() {
+  const name = document.getElementById('ac-name').value.trim();
+  const errEl = document.getElementById('ac-err');
+  if (!name) { errEl.textContent = 'Introdu denumirea firmei.'; errEl.classList.remove('hidden'); return; }
+  const companies = getCompanies();
+  if (companies.find(c => c.name.toLowerCase() === name.toLowerCase())) {
+    errEl.textContent = 'Există deja o firmă cu acest nume.'; errEl.classList.remove('hidden'); return;
+  }
+  companies.push({ name, createdAt: Date.now() });
+  saveCompanies(companies);
+  closeModal();
+  showToast('Firma „' + name + '" a fost adăugată!', 'success');
+  renderAdminCompanies();
+}
+
+function deleteCompany(name) {
+  const users = getUsers().filter(u => u.company === name && u.role !== 'admin');
+  const msg = users.length > 0
+    ? `Ești sigur că vrei să ștergi firma "${name}"? Există ${users.length} utilizator(i) înregistrat(ți). Această acțiune este ireversibilă.`
+    : `Ești sigur că vrei să ștergi firma "${name}"?`;
+  if (!confirm(msg)) return;
+  saveCompanies(getCompanies().filter(c => c.name !== name));
+  saveAllowedEmails(getAllowedEmails().filter(e => e.company !== name));
+  showToast('Firma „' + name + '" a fost ștearsă.', 'warning');
+  renderAdminCompanies();
+}
+
+function openCompanyEmails(company) {
+  const renderEmailsList = () => {
+    const emails = getAllowedEmails().filter(e => e.company === company);
+    return emails.length === 0
+      ? '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:16px 0">Nicio adresă autorizată. Adaugă emailuri pentru a permite înregistrarea.</p>'
+      : `<div class="table-wrap"><table><thead><tr><th>Email</th><th>Rol</th><th>Cont creat</th><th></th></tr></thead><tbody>
+        ${emails.map(e => {
+      const hasAccount = getUsers().find(u => u.email.toLowerCase() === e.email.toLowerCase());
+      return `<tr>
+            <td style="font-size:13px">${e.email}</td>
+            <td>${e.isManager ? '<span class="badge badge-blue">Manager</span>' : '<span class="badge badge-gray">Utilizator</span>'}</td>
+            <td>${hasAccount ? '<span class="badge badge-green">Da</span>' : '<span class="badge badge-gray">Nu</span>'}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeAllowedEmail('${e.email}','${company}')">Șterge</button></td>
+          </tr>`;
+    }).join('')}
+        </tbody></table></div>`;
+  };
+
+  showModal(`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal" style="width:560px">
+        <div class="modal-header">
+          <div><div class="modal-title">Email-uri autorizate</div><div style="font-size:12px;color:#5a6a7e;margin-top:2px">${company}</div></div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div id="ce-err" class="error-msg hidden"></div>
+        <div id="ce-ok" class="success-msg hidden"></div>
+        <div style="display:flex;gap:10px;margin-bottom:18px;align-items:flex-end;padding:14px;background:#f8fafc;border:1px solid #e2eaf3;border-radius:8px">
+          <div style="flex:1"><label>Email nou</label><input id="ce-email" placeholder="angajat@firma.ro" type="email"></div>
+          <div style="width:150px"><label>Rol</label><select id="ce-role"><option value="">Utilizator</option><option value="manager">Manager (validant)</option></select></div>
+          <button class="btn btn-primary btn-sm" style="padding:9px 16px;white-space:nowrap;align-self:flex-end" onclick="addAllowedEmail('${company}')">Adaugă</button>
+        </div>
+        <div id="emails-list">${renderEmailsList()}</div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Închide</button></div>
+      </div>
+    </div>`);
+}
+
+function addAllowedEmail(company) {
+  const email = document.getElementById('ce-email').value.trim().toLowerCase();
+  const isManager = document.getElementById('ce-role').value === 'manager';
+  const errEl = document.getElementById('ce-err');
+  const okEl = document.getElementById('ce-ok');
+  if (!email || !email.includes('@')) {
+    errEl.textContent = 'Introdu o adresă email validă.'; errEl.classList.remove('hidden'); return;
+  }
+  const allowed = getAllowedEmails();
+  if (allowed.find(e => e.email === email)) {
+    errEl.textContent = 'Acest email este deja autorizat.'; errEl.classList.remove('hidden'); return;
+  }
+  allowed.push({ email, company, isManager });
+  saveAllowedEmails(allowed);
+  errEl.classList.add('hidden');
+  okEl.textContent = 'Email adăugat cu succes!'; okEl.classList.remove('hidden');
+  setTimeout(() => okEl.classList.add('hidden'), 2500);
+  document.getElementById('ce-email').value = '';
+  document.getElementById('ce-role').value = '';
+  document.getElementById('emails-list').innerHTML = (() => {
+    const emails = getAllowedEmails().filter(e => e.company === company);
+    return emails.length === 0 ? '' :
+      `<div class="table-wrap"><table><thead><tr><th>Email</th><th>Rol</th><th>Cont creat</th><th></th></tr></thead><tbody>
+      ${emails.map(e => {
+        const hasAccount = getUsers().find(u => u.email.toLowerCase() === e.email.toLowerCase());
+        return `<tr><td>${e.email}</td><td>${e.isManager ? '<span class="badge badge-blue">Manager</span>' : '<span class="badge badge-gray">Utilizator</span>'}</td><td>${hasAccount ? '<span class="badge badge-green">Da</span>' : '<span class="badge badge-gray">Nu</span>'}</td><td><button class="btn btn-sm btn-danger" onclick="removeAllowedEmail('${e.email}','${company}')">Șterge</button></td></tr>`;
+      }).join('')}
+      </tbody></table></div>`;
+  })();
+}
+
+function removeAllowedEmail(email, company) {
+  if (!confirm('Ștergi autorizarea pentru ' + email + '?')) return;
+  saveAllowedEmails(getAllowedEmails().filter(e => e.email !== email));
+  openCompanyEmails(company);
+}
+
+// ============================================================
+// ADMIN — USERS
+// ============================================================
+function renderAdminUsers() {
+  const users = getUsers().filter(u => u.role !== 'admin');
+  document.getElementById('content').innerHTML = `
+    <div class="page-header" style="display:block">
+      <div class="page-header-left">
+        <div class="page-title">Utilizatori</div>
+        <div class="page-subtitle">Gestionează toți utilizatorii înregistrați în sistem.</div>
+      </div>
+    </div>
+    <div class="card">
+      ${users.length === 0 ? '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:32px 0">Niciun utilizator înregistrat încă.</p>' :
+    `<div class="table-wrap"><table><thead><tr><th>Utilizator</th><th>Email</th><th>Firmă</th><th>Funcție</th><th>Telefon</th><th>AnyDesk</th><th>Rol</th><th>Acțiuni</th></tr></thead><tbody>
+      ${users.map(u => `<tr>
+        <td style="font-weight:500;white-space:nowrap">${u.name || '<em style="color:#8a9bb0">Profil incomplet</em>'}</td>
+        <td style="font-size:12px;color:#5a6a7e">${u.email}</td>
+        <td>${u.company}</td>
+        <td>${u.function || '—'}</td>
+        <td style="white-space:nowrap">${u.phone || '—'}</td>
+        <td style="font-family:monospace;font-size:12px">${u.anydesk || '—'}</td>
+        <td>${u.isManager ? '<span class="badge badge-blue">Manager</span>' : '<span class="badge badge-gray">Utilizator</span>'}</td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-secondary" onclick="toggleManager('${u.id}')">${u.isManager ? 'Retrage manager' : 'Setează manager'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">Șterge</button>
+        </td>
+      </tr>`).join('')}
+      </tbody></table></div>`}
+    </div>`;
+}
+
+function toggleManager(id) {
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === id);
+  if (idx < 0) return;
+  users[idx].isManager = !users[idx].isManager;
+  const allowed = getAllowedEmails();
+  const eidx = allowed.findIndex(e => e.email.toLowerCase() === users[idx].email.toLowerCase());
+  if (eidx >= 0) allowed[eidx].isManager = users[idx].isManager;
+  saveUsers(users);
+  saveAllowedEmails(allowed);
+  renderAdminUsers();
+  showToast(users[idx].isManager ? 'Utilizatorul a fost setat ca Manager.' : 'Rolul de Manager a fost retras.', 'info');
+}
+
+function deleteUser(id) {
+  const u = getUsers().find(x => x.id === id);
+  if (!u) return;
+  if (!confirm('Ștergi contul utilizatorului ' + (u.name || u.email) + '?')) return;
+  saveUsers(getUsers().filter(u => u.id !== id));
+  renderAdminUsers();
+  showToast('Utilizatorul a fost șters.', 'warning');
+}
+
+// ============================================================
+// ADMIN — ALL TICKETS
+// ============================================================
+function renderAdminTickets() {
+  document.getElementById('content').innerHTML = `
+    <div class="page-header" style="display:block">
+      <div class="page-header-left">
+        <div class="page-title">Toate Tichetele</div>
+        <div class="page-subtitle">Vizualizare și gestionare tichete din toate firmele.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;padding:14px;background:#f8fafc;border:1px solid #e2eaf3;border-radius:8px">
+        <div>
+          <label>Firmă</label>
+          <select id="f-company" onchange="filterAdminTickets()" style="width:160px">
+            <option value="">Toate firmele</option>
+            ${getCompanies().map(c => `<option>${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>Modul</label>
+          <select id="f-module" onchange="filterAdminTickets()" style="width:150px">
+            <option value="">Toate modulele</option>
+            <option value="suport">Suport IT</option>
+            <option value="achizitii">Achiziții IT</option>
+          </select>
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="f-status" onchange="filterAdminTickets()" style="width:160px">
+            <option value="">Toate statusurile</option>
+            <option>Nou/Deschis</option><option>În lucru</option><option>Rezolvat</option><option>În așteptare</option>
+          </select>
+        </div>
+        <div>
+          <label>Prioritate</label>
+          <select id="f-priority" onchange="filterAdminTickets()" style="width:130px">
+            <option value="">Toate</option>
+            <option>Low</option><option>Medium</option><option>High</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end">
+          <button class="btn btn-secondary btn-sm" onclick="resetFilters()">Resetează filtre</button>
+        </div>
+      </div>
+      <div id="admin-tickets-table">${renderAdminTicketsTable(getTickets())}</div>
+    </div>`;
+}
+
+function filterAdminTickets() {
+  let tickets = getTickets();
+  const company = document.getElementById('f-company').value;
+  const module = document.getElementById('f-module').value;
+  const status = document.getElementById('f-status').value;
+  const priority = document.getElementById('f-priority').value;
+  if (company) tickets = tickets.filter(t => t.userCompany === company);
+  if (module) tickets = tickets.filter(t => t.module === module);
+  if (status) tickets = tickets.filter(t => t.status === status);
+  if (priority) tickets = tickets.filter(t => t.priority === priority);
+  document.getElementById('admin-tickets-table').innerHTML = renderAdminTicketsTable(tickets);
+}
+
+function resetFilters() {
+  ['f-company', 'f-module', 'f-status', 'f-priority'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  filterAdminTickets();
+}
+
+function renderAdminTicketsTable(tickets) {
+  if (tickets.length === 0) return '<p style="color:#5a6a7e;font-size:13px;text-align:center;padding:32px 0">Niciun tichet găsit cu filtrele selectate.</p>';
+  return `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Titlu</th><th>Utilizator</th><th>Firmă</th><th>Modul</th><th>Prioritate</th><th>Status</th><th>Data</th></tr></thead><tbody>
+    ${tickets.slice().reverse().map(t => `<tr class="ticket-row" onclick="openTicketDetail('${t.id}')">
+      <td><span style="font-family:monospace;color:#185FA5;font-weight:600">${t.id}</span></td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</td>
+      <td>${t.userName}</td><td>${t.userCompany}</td>
+      <td>${t.module === 'suport' ? '<span class="badge badge-blue">Suport IT</span>' : '<span class="badge badge-purple">Achiziții IT</span>'}</td>
+      <td>${priorityBadge(t.priority)}</td><td>${statusBadge(t.status)}</td>
+      <td style="white-space:nowrap;color:#5a6a7e;font-size:12px">${fmtDate(t.createdAt)}</td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initData();
+showLoginPage();
+</script>
+</body>
+</html>
